@@ -1,0 +1,1 @@
+- v1.0.0: 128 keys locked on the 24-asteroid fixture in tests/golden/fixture.

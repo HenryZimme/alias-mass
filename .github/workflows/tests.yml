@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MPLBACKEND: Agg
+      COVERAGE_FILE: ${{ github.workspace }}/.coverage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: install
+        run: pip install -r requirements-dev.txt
+      - name: unit tests, golden lock, smoke and known-answer checks under coverage
+        run: |
+          coverage run -p -m pytest -q -p no:cacheprovider tests/
+          coverage run -p tests/golden_numbers.py
+          coverage run -p tests/smoke.py
+          coverage run -p tests/kat_audit.py
+          coverage run -p tests/figure_audit.py data "$RUNNER_TEMP/figs_audit"
+          CADENCE_REPORTING_FIXTURE="$PWD/data" coverage run -p -m pytest -q -p no:cacheprovider tests/test_results.py
+          coverage combine
+          coverage report --fail-under=100
+      - name: both notebooks at reduced scale
+        run: python tests/dryrun_notebooks.py --n-ast 40

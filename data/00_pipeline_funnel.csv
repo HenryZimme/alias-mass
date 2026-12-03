@@ -1,0 +1,23 @@
+stage,n,detail
+0_raw_sessions,384935,parsed ALCDEF sessions
+1_after_merge,23984,unique asteroids after session merge
+  coarse_rejected,7375,period_range
+  coarse_rejected,6316,n_points
+  coarse_rejected,4179,quality
+  coarse_rejected,2079,amplitude_low
+  coarse_rejected,2062,period_missing
+  coarse_rejected,18,amplitude_missing
+2_after_coarse_sel,1955,period/amplitude/quality/n_points
+  gate_rejected,734,gate_points_per_period
+  gate_rejected,386,gate_amplitude_consistency
+  gate_rejected,218,gate_n_points
+  gate_rejected,182,gate_scatter
+  gate_rejected,28,gate_phase_coverage
+3_after_prog_gates,407,all 5 programmatic gates
+  visual_excluded,10,alias
+  visual_excluded,5,zero-point
+  visual_excluded,5,artifact
+  visual_excluded,2,slope
+  visual_excluded,2,phase
+  visual_excluded,2,underdetermined
+4_final,381,analysis pool

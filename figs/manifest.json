@@ -1,0 +1,53 @@
+{
+ "code": "1.0.0",
+ "figures": {
+  "fig_cadences": {
+   "07_crossfit_short.parquet": "0761880984c9",
+   "10_design_short.csv": "3fba8a756700"
+  },
+  "fig_calibration": {
+   "03_calib_curve_short.csv": "8246d62f9408",
+   "03_calib_curve_short_hi.csv": "8246d62f9408",
+   "03_calib_curve_short_lo.csv": "8246d62f9408"
+  },
+  "fig_corpus": {
+   "02_filtered_meta.parquet": "835465d2b5dd"
+  },
+  "fig_dropout": {
+   "09_degradation_curve.parquet": "9ba1d344a5d9"
+  },
+  "fig_generalization": {
+   "07_crossfit_short.parquet": "0761880984c9"
+  },
+  "fig_harmonic": {
+   "02_fourier_models.parquet": "835465d2b5dd",
+   "08_harmonic_test.csv": "5b640d194a47"
+  },
+  "fig_mechanism": {
+   "02_fourier_models.parquet": "835465d2b5dd",
+   "07_crossfit_short.parquet": "0761880984c9"
+  },
+  "fig_pipeline": {
+   "00_pipeline_funnel.csv": "835465d2b5dd",
+   "01_inspect_page001.png": null,
+   "02_filtered_meta.parquet": "835465d2b5dd",
+   "07_folds.json": "08d5d6b7a178"
+  },
+  "fig_prior_size": {
+   "06_prior_sweep_short.parquet": "f93c5e2dfca6"
+  },
+  "fig_proxy": {
+   "06_proxy_vs_mc_curves_N12_short.csv": "b2d19204ff1a"
+  },
+  "fig_signal": {
+   "08_signal_limit_fits.csv": "5b640d194a47",
+   "08_signal_limit_sweep.parquet": "5b640d194a47"
+  },
+  "fig_tradeoff": {
+   "05_cloud.parquet": "52e9a60b6c93",
+   "07_crossfit_short.parquet": "0761880984c9"
+  }
+ },
+ "matplotlib": "3.10.0",
+ "paper_figures_md5": "e86ab7eb4cae"
+}

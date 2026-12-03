@@ -1,0 +1,9 @@
+[run]
+source = lib
+
+[report]
+exclude_lines =
+    # defensive returns when CMA-ES ends with no best point after recording generations;
+    # cma always records xbest once a generation has a finite loss
+    return _ret\(_project_times\(init_times\), float\('inf'\), fevals, 'stagnation'\)
+    return _ret\(_project_times\(init_times\), float\('inf'\), fevals, stop_reason\)

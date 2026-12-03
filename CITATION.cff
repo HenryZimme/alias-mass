@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use this software or its data products, please cite the paper and this software."
+type: software
+title: "alias-mass: Bayesian cadence design for single-night asteroid rotation-period recovery"
+version: 1.0.0
+authors:
+  - family-names: Zimmerman
+    given-names: Henry
+    affiliation: "Phillips Academy"
+    orcid: "https://orcid.org/0009-0009-5524-1593"
+repository-code: "https://github.com/HenryZimme/alias-mass"
+license: Apache-2.0
+abstract: >-
+  Designs single-night observing cadences for asteroid rotation-period recovery by
+  minimising alias mass, the posterior mass outside the correct-period window of the
+  FALC profile posterior averaged over a population prior, with CMA-ES, and validates
+  the designs against a Monte Carlo alias rate on held-out asteroids. Includes the
+  merged ALCDEF-LCDB corpus checkpoints, every result behind the paper's figures and
+  tables, and notebooks that reproduce them.
+keywords:
+  - asteroid
+  - rotation period
+  - photometry
+  - cadence design
+  - Bayesian experimental design
+  - aliasing
+preferred-citation:
+  type: article
+  title: "Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery"
+  authors:
+    - family-names: Zimmerman
+      given-names: Henry
+      orcid: "https://orcid.org/0009-0009-5524-1593"
+  year: 2026
+references:
+  - type: data
+    title: "Raw inputs to alias-mass: ALCDEF photometry (2025 April 28 snapshot) and LCDB summary table V4.0"
+    authors:
+      - family-names: Warner
+        given-names: Brian D.
+      - family-names: Pravec
+        given-names: Petr
+      - family-names: Harris
+        given-names: Alan W.
+    doi: 10.5281/zenodo.24736011
+    year: 2026
+    publisher:
+      name: Zenodo

@@ -1,0 +1,12 @@
+# versions of the T4 run behind the release (data/00_environment.json), Python 3.13.16
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+matplotlib==3.10.0
+pyarrow==23.0.1
+cma==4.5.0               # = lib/stages.PINS
+tqdm==4.67.3
+nbformat==5.11.1
+# GPU stages (Colab/CUDA only; modules import fine without these):
+# cupy-cuda13x==14.0.1
+# jax==0.11.2 jaxlib==0.11.2 jax-cuda12-plugin==0.11.2   (= lib/stages.PINS)

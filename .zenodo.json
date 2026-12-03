@@ -1,0 +1,28 @@
+{
+  "upload_type": "software",
+  "title": "alias-mass: Bayesian cadence design for single-night asteroid rotation-period recovery",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Zimmerman, Henry",
+      "affiliation": "Phillips Academy",
+      "orcid": "0009-0009-5524-1593"
+    }
+  ],
+  "description": "<p>Designs single-night observing cadences for asteroid rotation-period recovery by minimising alias mass, the posterior mass outside the correct-period window of the FALC profile posterior averaged over a population prior, with CMA-ES, and validates the designs against a Monte Carlo alias rate on held-out asteroids. Includes the merged ALCDEF-LCDB corpus checkpoints, every result behind the paper's figures and tables, and notebooks that reproduce them.</p><p>Code: Apache License 2.0. Data, figures and tables (data/, figs/, tables/): CC BY 4.0 (LICENSE-DATA). The raw ALCDEF and LCDB inputs are archived separately (doi:10.5281/zenodo.24736011).</p>",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "asteroid",
+    "rotation period",
+    "photometry",
+    "cadence design",
+    "Bayesian experimental design",
+    "aliasing"
+  ],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.24736011", "relation": "requires", "resource_type": "dataset", "scheme": "doi"},
+    {"identifier": "10.26033/B8CW-S522", "relation": "references", "resource_type": "dataset", "scheme": "doi"},
+    {"identifier": "10.26033/J3XC-3359", "relation": "references", "resource_type": "dataset", "scheme": "doi"}
+  ]
+}
