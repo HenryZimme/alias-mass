@@ -1304,6 +1304,16 @@ class TestCadenceBootstrap:
         src = self._get_bootstrap_src()
         assert 'MyDrive' in src, 'Colab path must still be present'
 
+    def test_colab_installs_jax_with_its_cuda_libraries(self):
+        # without the CUDA 12 libraries JAX falls back to the CPU
+        import stages
+        src = self._get_bootstrap_src()
+        i, end, got = src.index("_pip('install', f\"jax=="), "jax_cuda_releases.html')", []
+        exec(src[i:src.index(end, i) + len(end)], {'_pip': lambda *a: got.extend(a), '_pin': stages.PINS})
+        pin = stages.PINS
+        assert got[1:4] == [f"jax=={pin['jax']}", f"jaxlib=={pin['jaxlib']}",
+                            f"jax-cuda12-plugin[with_cuda]=={pin['jax-cuda12-plugin']}"]
+
     @staticmethod
     def _project(src, tmp_path, monkeypatch, cwd, colab=False, env=None, source=None):
         """run the project-folder lines of a setup cell; returns (PROJECT, clone calls, mounts)."""
@@ -1352,7 +1362,7 @@ class TestCadenceBootstrap:
         assert run(repo / 'notebooks' / 'deeper') == (repo, [], [])
         project, clones, _ = run(elsewhere)
         assert project == elsewhere / 'alias-mass'
-        assert clones[0][:6] == ['git', 'clone', '--depth', '1', '--branch', 'v1.0.0']
+        assert clones[0][:6] == ['git', 'clone', '--depth', '1', '--branch', 'v1.1.0']
         # Colab: a clone in /content/alias-mass without touching Drive, unless Drive is
         # already mounted and holds the project, or SOURCE = 'drive'
         project, clones, mounts = run(elsewhere, colab=True)

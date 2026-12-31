@@ -45,7 +45,7 @@ With this notebook, you can draw the paper's figures and write its tables from t
 `$CADENCE_DATA_DIR`). It runs on CPU, with no GPU needed, so Run All without worrying about your chip. `figs/` is emptied, and
 figures only draw from current checkpoints. All the code is in
 `lib/paper_figures.py`, with one function and PDF per figure. You can find all of the captions in
-the paper.'''))
+[the paper](https://arxiv.org/abs/2612.07100).'''))
 
 cells.append(code(r"""import os, subprocess, sys, shutil
 from pathlib import Path
@@ -53,7 +53,7 @@ from pathlib import Path
 IN_COLAB = 'google.colab' in sys.modules
 # 'auto' picks the project folder (lib/, data/) by the rules below; 'github', 'drive' or 'local' forces one
 SOURCE = 'auto'
-REPO, REF = 'https://github.com/HenryZimme/alias-mass', os.environ.get('CADENCE_REF', 'v1.0.0')
+REPO, REF = 'https://github.com/HenryZimme/alias-mass', os.environ.get('CADENCE_REF', 'v1.1.0')
 DRIVE_PROJECT = Path('/content/drive/MyDrive/alias-mass')
 if SOURCE not in ('auto', 'github', 'drive', 'local'):
     raise ValueError(f"SOURCE = {SOURCE!r}; use 'auto', 'github', 'drive' or 'local'")

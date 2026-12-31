@@ -58,7 +58,7 @@ cells.append(md(r'''# Results for "Efficient Bayesian Cadence Design for Single-
 With this notebook, you can reproduce and read out every result
 in the main paper from the raw ALCDEF and LCDB files.
 If you're looking for the kind of information you'd usually find
-in the paper, I recommend you read the paper, as this notebook
+in the paper, I recommend you read [the paper](https://arxiv.org/abs/2612.07100), as this notebook
 only runs the code that computes the results.
 
 For plots, go to `plotting.ipynb`, which draws the figures from this notebook's computations.
@@ -113,7 +113,7 @@ if Drive is mounted and holds it; otherwise it clones the release at `CADENCE_RE
 it then installs the pinned cma and jax, checks the GPU, and prints the versions that every
 checkpoint records. Everything after §2 needs a GPU.
 
-Settings: `SOURCE` (`'github'`, `'drive'` or `'local'` to force one), `CADENCE_REF` (default `v1.0.0`).'''))
+Settings: `SOURCE` (`'github'`, `'drive'` or `'local'` to force one), `CADENCE_REF` (default `v1.1.0`).'''))
 
 cells.append(code(r"""import os, sys, subprocess, json, shutil
 from pathlib import Path
@@ -121,7 +121,7 @@ from pathlib import Path
 IN_COLAB = 'google.colab' in sys.modules
 # 'auto' picks the project folder (lib/, data/) by the rules below; 'github', 'drive' or 'local' forces one
 SOURCE = 'auto'
-REPO, REF = 'https://github.com/HenryZimme/alias-mass', os.environ.get('CADENCE_REF', 'v1.0.0')
+REPO, REF = 'https://github.com/HenryZimme/alias-mass', os.environ.get('CADENCE_REF', 'v1.1.0')
 DRIVE_PROJECT = Path('/content/drive/MyDrive/alias-mass')
 if SOURCE not in ('auto', 'github', 'drive', 'local'):
     raise ValueError(f"SOURCE = {SOURCE!r}; use 'auto', 'github', 'drive' or 'local'")
@@ -210,7 +210,9 @@ with stage('§0 bootstrap'):
         # leaves two packages writing the same cupy/ directory
         if _u.find_spec('cupy') is None:
             _pip('install', 'cupy-cuda12x')
-        _pip('install', *(f'{k}=={_pin[k]}' for k in ('jax', 'jaxlib', 'jax-cuda12-plugin')),
+        # the plugin does not depend on the CUDA 12 libraries it loads; [with_cuda] installs them
+        _pip('install', f"jax=={_pin['jax']}", f"jaxlib=={_pin['jaxlib']}",
+             f"jax-cuda12-plugin[with_cuda]=={_pin['jax-cuda12-plugin']}",
              '-f', 'https://storage.googleapis.com/jax-releases/jax_cuda_releases.html')
         item(f"pip: cma {_pin['cma']}, cupy, jax {_pin['jax']} with the cuda12 plugin ({_clock})", progress=True)
         # a jax-cuda13 plugin left by the runtime registers the same "cuda" platform,

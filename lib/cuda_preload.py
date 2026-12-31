@@ -19,7 +19,7 @@ _done  = False
 def preload():
     """load the pip-installed CUDA libraries RTLD_GLOBAL so CuPy finds them; no-op if absent.
 
-    The jax-cuda12-plugin install brings the libraries in _ORDER as nvidia-*-cu12
+    The jax-cuda12-plugin[with_cuda] install brings the libraries in _ORDER as nvidia-*-cu12
     wheels under site-packages/nvidia/. JAX loads them itself, but CuPy searches
     only the system library path, so a process that reaches cuBLAS before importing
     JAX fails with "libcublas.so.12: cannot open shared object file". Loading them

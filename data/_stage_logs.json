@@ -1,42 +1,41 @@
 {
  "§0 bootstrap": [
   "  pip: cma 4.5.0, cupy, jax 0.11.2 with the cuda12 plugin",
-  "  data:        /content/drive/MyDrive/alias-mass/data",
-  "  alcdef zip:  /content/drive/MyDrive/alias-mass/database/ALCDEF_ALL.zip (found)",
-  "  lcdb csv:    /content/drive/MyDrive/alias-mass/database/lc_summary.csv (found)",
-  "  exclusions:  /content/drive/MyDrive/alias-mass/exclusions.csv (found)",
+  "  pip: removed jax-cuda13-pjrt, jax-cuda13-plugin (other cuda major)",
+  "  data:        /content/drive/MyDrive/alias-mass-1.1.0-run/data",
+  "  alcdef zip:  /content/drive/MyDrive/alias-mass-1.1.0-run/database/ALCDEF_ALL.zip (found)",
+  "  lcdb csv:    /content/drive/MyDrive/alias-mass-1.1.0-run/database/lc_summary.csv (found)",
+  "  exclusions:  /content/alias-mass/exclusions.csv (found)",
   "  n_obs:       (8, 9, 10, 11, 12), t_block 8.0 h",
   "  cupy:        Tesla T4",
   "  jax:         0.11.2 on gpu (Tesla T4), jax-cuda12-pjrt 0.11.2, jax-cuda12-plugin 0.11.2, test op ok",
-  "  versions:    python 3.13.16, numpy 2.4.6, scipy 1.16.3, pandas 2.2.3, cma 4.5.0; recorded per checkpoint in data/00_environment.json"
+  "  versions:    python 3.13.18, numpy 2.4.6, scipy 1.16.3, pandas 2.2.3, cma 4.5.0; recorded per checkpoint in data/00_environment.json"
  ],
  "_seconds": {
-  "§0 bootstrap": 3.8,
-  "§1a parse, merge, gates": 166.6,
-  "§1b visual inspection": 108.8,
-  "§1c exclusions and truth models": 1.4,
-  "§2 folds": 0.3,
-  "§3 proxy validation (short, short_lo, short_hi)": 733.2,
-  "§4 cross-validation": 1522.2,
-  "§4 cross-validation summary": 9.4,
-  "§5 random-cadence cloud": 115.8,
-  "§6a proxy vs monte carlo": 560.7,
-  "§6a bootstrap and parity": 18.3,
-  "§6b population size": 1590.9,
-  "§7 noise sweep": 205.0,
-  "§7 harmonic correlation": 0.5,
-  "§7 A4 significance": 4.6,
-  "§8a degradation curve": 5.5,
-  "§8b medium-bin design": 74.2,
-  "§8b long-bin design": 39.3,
-  "§9 recommended cadence": 387.5,
-  "§3a shared reference alias rates": 413.4,
-  "§3b proxy validation (short, short_lo, short_hi)": 602.1,
-  "§8a losing one exposure": 7.9
+  "§0 bootstrap": 29.0,
+  "§1a parse, merge, gates": 350.8,
+  "§1b visual inspection": 120.5,
+  "§1c exclusions and truth models": 2.6,
+  "§2 folds": 0.4,
+  "§3a shared reference alias rates": 422.5,
+  "§3b proxy validation (short, short_lo, short_hi)": 614.4,
+  "§4 cross-validation": 2189.8,
+  "§4 cross-validation summary": 17.0,
+  "§5 random-cadence cloud": 133.6,
+  "§6a proxy vs monte carlo": 562.9,
+  "§6a bootstrap and parity": 21.4,
+  "§6b population size": 1627.6,
+  "§7 noise sweep": 226.0,
+  "§7 harmonic correlation": 0.6,
+  "§7 A4 significance": 3.1,
+  "§8a losing one exposure": 10.5,
+  "§8b medium-bin design": 92.3,
+  "§8b long-bin design": 61.9,
+  "§9 recommended cadence": 512.4
  },
  "§1a parse, merge, gates": [
   "  extract: 24,643 .txt files -> /tmp/alcdef_raw",
-  "  parse: 384,935 sessions from 24,643 of 24,643 files, 8 workers",
+  "  parse: 384,935 sessions from 24,643 of 24,643 files, 2 workers",
   "  lcdb summary: 34,970 rows",
   "  join: 379,906 sessions matched to lcdb, 5,029 not (expected: lcdb covers only part of alcdef)",
   "  merge: 384,935 sessions -> 23,984 asteroids, 8,698,145 points (362 per asteroid)",
@@ -93,17 +92,22 @@
   "  saved: 07_folds.json",
   "  saved: 07_fold_balance.csv"
  ],
- "§3 proxy validation (short, short_lo, short_hi)": [
-  "  n=8: 2,007 cadences x 165 asteroids, 101 temperatures, 400 trials",
-  "  fused FALC self-check: 1.00000 of 4096 argmins agree; using the fused path",
+ "§3a shared reference alias rates": [
+  "  2,000 cadences per n in (8, 9, 10, 11, 12) x 165 asteroids, 4,096 trials",
+  "  fused FALC self-check (float32): 1.00000 of 4096 argmins agree; using the fused path",
+  "  saved: 03_shared_cadences.parquet",
+  "  saved: 03_shared_ar.parquet"
+ ],
+ "§3b proxy validation (short, short_lo, short_hi)": [
+  "  n=8: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
   "  n=8 done",
-  "  n=9: 2,007 cadences x 165 asteroids, 102 temperatures, 400 trials",
+  "  n=9: 2,007 cadences x 165 asteroids, 102 temperatures, 4096 trials",
   "  n=9 done",
-  "  n=10: 2,007 cadences x 165 asteroids, 101 temperatures, 400 trials",
+  "  n=10: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
   "  n=10 done",
-  "  n=11: 2,007 cadences x 165 asteroids, 101 temperatures, 400 trials",
+  "  n=11: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
   "  n=11 done",
-  "  n=12: 2,007 cadences x 165 asteroids, 101 temperatures, 400 trials",
+  "  n=12: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
   "  n=12 done",
   "  saved: 03_calib_curve_short.csv",
   "  saved: 03_calib_summary_short.csv",
@@ -117,7 +121,6 @@
   "  saved: 03_calib_per_asteroid.parquet"
  ],
  "§4 cross-validation": [
-  "  checkpoints from other code/config moved to 07_crossfit_stale_20261202T021614/",
   "  165 short-bin asteroids, 5 folds, 5 replicates per (fold, N)",
   "  fold 0 n=8 rep 0: winner from 'log', 13,660 fevals",
   "  fold 0 n=8 rep 1: winner from 'rand03', 13,370 fevals",
@@ -250,14 +253,12 @@
   "  saved: 07_crossfit_summary_short.csv"
  ],
  "§5 random-cadence cloud": [
-  "  removed stale cloud blocks (code or config changed)",
   "  saved: 05_cloud.parquet",
   "  saved: 05_cloud_cadences.parquet"
  ],
  "§6a proxy vs monte carlo": [
   "  n=12 short bin: 150 shared cadences, 165 asteroids, reference a at 4096 trials, reference b at 4096 trials",
-  "  fused FALC self-check (float32): 1.00000 of 4096 argmins agree; using the fused path",
-  "  monte carlo memory: budget 3.64 GiB (free 14.44 GiB), 150 to 10 cadences per call",
+  "  monte carlo memory: budget 3.43 GiB (free 10.29 GiB), 150 to 10 cadences per call",
   "  saved: 06_proxy_vs_mc_benchmark_N12_short.csv",
   "  saved: 06_proxy_vs_mc_scores_N12_short.parquet",
   "  saved: 06_proxy_vs_mc_refs_N12_short.parquet"
@@ -280,53 +281,19 @@
  "§7 A4 significance": [
   "  saved: 08_a4_significance.csv"
  ],
- "§8a degradation curve": [
+ "§8a losing one exposure": [
   "  saved: 09_degradation_per_asteroid.parquet"
  ],
  "§8b medium-bin design": [
-  "  checkpoints from other code/config moved to 10_design_medium_stale_20261202T041827/",
   "  saved: 10_design_runs_medium.parquet",
   "  saved: 10_design_medium.csv"
  ],
  "§8b long-bin design": [
-  "  checkpoints from other code/config moved to 10_design_long_stale_20261202T041941/",
   "  saved: 10_design_runs_long.parquet",
   "  saved: 10_design_long.csv"
  ],
  "§9 recommended cadence": [
-  "  checkpoints from other code/config moved to 10_design_short_stale_20261202T042022/",
   "  saved: 10_design_runs_short.parquet",
   "  saved: 10_design_short.csv"
- ],
- "§3a shared reference alias rates": [
-  "  2,000 cadences per n in (8, 9, 10, 11, 12) x 165 asteroids, 4,096 trials",
-  "  fused FALC self-check (float32): 1.00000 of 4096 argmins agree; using the fused path",
-  "  saved: 03_shared_cadences.parquet",
-  "  saved: 03_shared_ar.parquet"
- ],
- "§3b proxy validation (short, short_lo, short_hi)": [
-  "  n=8: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
-  "  n=8 done",
-  "  n=9: 2,007 cadences x 165 asteroids, 102 temperatures, 4096 trials",
-  "  n=9 done",
-  "  n=10: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
-  "  n=10 done",
-  "  n=11: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
-  "  n=11 done",
-  "  n=12: 2,007 cadences x 165 asteroids, 101 temperatures, 4096 trials",
-  "  n=12 done",
-  "  saved: 03_calib_curve_short.csv",
-  "  saved: 03_calib_summary_short.csv",
-  "  saved: 03_calib_scatter_short.parquet",
-  "  saved: 03_calib_curve_short_lo.csv",
-  "  saved: 03_calib_summary_short_lo.csv",
-  "  saved: 03_calib_scatter_short_lo.parquet",
-  "  saved: 03_calib_curve_short_hi.csv",
-  "  saved: 03_calib_summary_short_hi.csv",
-  "  saved: 03_calib_scatter_short_hi.parquet",
-  "  saved: 03_calib_per_asteroid.parquet"
- ],
- "§8a losing one exposure": [
-  "  saved: 09_degradation_per_asteroid.parquet"
  ]
 }

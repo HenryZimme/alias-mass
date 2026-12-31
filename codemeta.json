@@ -3,7 +3,8 @@
   "@type": "SoftwareSourceCode",
   "name": "alias-mass",
   "description": "Designs single-night observing cadences for asteroid rotation-period recovery by minimising alias mass, the posterior mass outside the correct-period window of the FALC profile posterior averaged over a population prior, with CMA-ES, and validates the designs against a Monte Carlo alias rate on held-out asteroids. Includes the merged ALCDEF-LCDB corpus checkpoints, every result behind the paper's figures and tables, and notebooks that reproduce them.",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "identifier": "https://doi.org/10.5281/zenodo.24771905",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/HenryZimme/alias-mass",
   "programmingLanguage": {
@@ -43,7 +44,9 @@
   ],
   "referencePublication": {
     "@type": "ScholarlyArticle",
+    "@id": "https://doi.org/10.48550/arXiv.2612.07100",
     "name": "Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery",
+    "url": "https://arxiv.org/abs/2612.07100",
     "datePublished": "2026"
   },
   "developmentStatus": "active"

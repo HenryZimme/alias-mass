@@ -1,7 +1,7 @@
 {
-  "data_dir": "/content/drive/MyDrive/alias-mass/data",
-  "alcdef_zip": "/content/drive/MyDrive/alias-mass/database/ALCDEF_ALL.zip",
-  "lcdb_csv": "/content/drive/MyDrive/alias-mass/database/lc_summary.csv",
+  "data_dir": "/content/drive/MyDrive/alias-mass-1.1.0-run/data",
+  "alcdef_zip": "/content/drive/MyDrive/alias-mass-1.1.0-run/database/ALCDEF_ALL.zip",
+  "lcdb_csv": "/content/drive/MyDrive/alias-mass-1.1.0-run/database/lc_summary.csv",
   "p_min_hr": 2.2,
   "p_max_hr": 20.0,
   "min_points": 100,

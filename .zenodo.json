@@ -1,7 +1,7 @@
 {
   "upload_type": "software",
   "title": "alias-mass: Bayesian cadence design for single-night asteroid rotation-period recovery",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "creators": [
     {
       "name": "Zimmerman, Henry",
@@ -21,6 +21,7 @@
     "aliasing"
   ],
   "related_identifiers": [
+    {"identifier": "10.48550/arXiv.2612.07100", "relation": "isSupplementTo", "resource_type": "publication-preprint", "scheme": "doi"},
     {"identifier": "10.5281/zenodo.24736011", "relation": "requires", "resource_type": "dataset", "scheme": "doi"},
     {"identifier": "10.26033/B8CW-S522", "relation": "references", "resource_type": "dataset", "scheme": "doi"},
     {"identifier": "10.26033/J3XC-3359", "relation": "references", "resource_type": "dataset", "scheme": "doi"}

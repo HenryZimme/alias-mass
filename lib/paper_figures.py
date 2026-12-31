@@ -916,7 +916,7 @@ def fig_calibration(data, out):
         ax.set_xlabel(r'$T/2\sigma^2$'); _tag(ax, lab, 'lower left')
         lows.append(cur.rho_am.min())
     axes[0].set_ylim(np.floor(20 * min(lows)) / 20 - 0.02, 1.0)
-    axes[0].set_ylabel(r'Spearman $\rho_\mathcal{R}$')
+    axes[0].set_ylabel(r'Spearman $\rho_\mathcal{M}$')
     h, l = axes[0].get_legend_handles_labels()
     h.append(Line2D([], [], color='0.3', lw=0.6, ls=':')); l.append(r'$T = 2\sigma^2$')
     fig.legend(h, l, loc='outside upper center', ncol=len(h))

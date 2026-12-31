@@ -1,6 +1,6 @@
 # alias-mass
 
-Version 1.0.0. This is the code for Zimmerman, *Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery*.
+Version 1.1.0. This is the code for Zimmerman, *Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery* ([arXiv:2612.07100](https://arxiv.org/abs/2612.07100)).
 
 This code validates alias mass as a ranking proxy for and designer of single-night observing cadences for asteroid rotation-period recovery on the corpus I assembled. Alias mass is the analytic posterior mass that sits outside of the true period recovery window, and I take its expectation over rotational phases and a population of Fourier models built from the corpus. If this makes you more curious about what alias mass means and why it matters, I recommend reading the paper.
 
@@ -35,7 +35,7 @@ True objective: find and validate a principled and computationally efficient cad
 
 ## Quick start (Google Colab, GPU runtime)
 
-Redrawing the figures and tables needs no setup on your end: open `plotting.ipynb` in Colab and Run All. It clones this repository at `v1.0.0` and reads the committed checkpoints in `data/`. Every figure goes to `figs/`, every table to `tables/`.
+Redrawing the figures and tables needs no setup on your end: open `plotting.ipynb` in Colab and Run All. It clones this repository at `v1.1.0` and reads the committed checkpoints in `data/`. Every figure goes to `figs/`, every table to `tables/`.
 
 Recomputing the results:
 
@@ -71,7 +71,7 @@ See `CODEBASE.md` for the module map. In short:
 
 Both files, as used here, are archived with their SHA-256 at https://doi.org/10.5281/zenodo.24736011, redistributed with the permission of B. D. Warner and A. W. Harris.
 
-`exclusions.csv` lists the objects rejected at visual inspection.
+`exclusions.csv` lists the objects rejected at visual inspection. `lcdb_family.csv` lists the LCDB family code of each corpus asteroid (9101 is near-Earth).
 
 ## Results
 
@@ -79,7 +79,7 @@ The numbers are in the paper. A full run writes every one of them, with its inte
 
 ## Citation
 
-Cite the paper and this code. `CITATION.cff` has both. Releases are archived on Zenodo with their own DOI, and are linked from the repository page.
+Cite the paper ([arXiv:2612.07100](https://arxiv.org/abs/2612.07100)) and this code ([doi:10.5281/zenodo.24771905](https://doi.org/10.5281/zenodo.24771905), the Zenodo DOI for all versions). `CITATION.cff` has both.
 
 ## License
 

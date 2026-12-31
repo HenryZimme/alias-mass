@@ -3,8 +3,9 @@
 Each function, registered with @quantity, reads the checkpoints in its `needs`, writes
 every number through results.report with those checkpoints as sources, and never
 imports the GPU stack (GPU_MODULES), so any reported number can be recomputed without
-rerunning a stage. One exception: excluded_alias also reads exclusions.csv and records
-its md5 in `how` only. No stage lists this module, so editing it makes nothing stale.
+rerunning a stage. Two exceptions: excluded_alias also reads exclusions.csv and
+corpus_readout reads lcdb_family.csv; each records the file's md5 in `how` only. No
+stage lists this module, so editing it makes nothing stale.
 
 Keys are dot-separated: the analysis first, then band or scope and n<N> where they
 apply; bands are all, lo (P < P_SPLIT_HR) and hi (P >= P_SPLIT_HR).
@@ -21,7 +22,7 @@ from scipy.stats import rankdata, spearmanr
 
 import results
 import stages
-from config import cfg, N_OBS_VALUES, NOISE_SIGMA
+from config import cfg, N_OBS_VALUES, NOISE_SIGMA, T_BLOCK
 from corpus import P_SPLIT_HR
 
 # registered quantity functions by name, in definition order
@@ -129,10 +130,14 @@ def funnel(d):
 
 @quantity(needs=['02_filtered_meta.parquet', '02_fourier_models.parquet'],
           keys=['corpus.n_asteroids', 'corpus.n_models', 'corpus.short_lo',
+                'corpus.short_a2_largest', 'corpus.short_near_earth',
                 'corpus.a21_median', 'corpus.a21_p25', 'corpus.a21_p75']
           + [f'corpus.bin.{b}' for b, *_ in cfg.PERIOD_BINS])
 def corpus_readout(d):
-    """corpus size per period bin and sub-band, and the A2/A1 quantiles of the truth models."""
+    """corpus size per period bin and sub-band, and the A2/A1 quantiles of the truth models.
+
+    Also counts the short-bin asteroids whose largest harmonic amplitude is A2, and the
+    near-Earth ones (LCDB family code 9101 in lcdb_family.csv)."""
     need = ['02_filtered_meta.parquet', '02_fourier_models.parquet']
     meta = pd.read_parquet(d / need[0]); coef = pd.read_parquet(d / need[1])
     p, a21 = meta.period_hr, coef.A2_over_A1.dropna()
@@ -144,6 +149,15 @@ def corpus_readout(d):
          how=f'P_min <= P < P_split = 2P_min = {2 * cfg.p_min_hr:g} h')
     for q, v in (('median', 0.5), ('p25', 0.25), ('p75', 0.75)):
         _put(d, need, f'corpus.a21_{q}', float(a21.quantile(v)), n=len(a21), how='A2/A1 of the truth models')
+    short = meta.object_id[(p >= cfg.p_min_hr) & (p < cfg.PERIOD_BINS[0][2])].astype(str)
+    amp   = coef.set_index(coef.object_id.astype(str)).loc[short, ['A1', 'A2', 'A3', 'A4']]
+    _put(d, need, 'corpus.short_a2_largest', int((amp.idxmax(axis=1) == 'A2').sum()), n=len(short),
+         how='truth models whose largest harmonic amplitude is A2')
+    root = Path(__file__).resolve().parents[1]
+    fam  = pd.read_csv(root / 'lcdb_family.csv', dtype=str).set_index('object_id').family
+    md5  = hashlib.md5((root / 'lcdb_family.csv').read_bytes()).hexdigest()[:12]
+    _put(d, need, 'corpus.short_near_earth', int((short.map(fam) == '9101').sum()), n=len(short),
+         how=f'LCDB family 9101, near-Earth, q < 1.3 au (lcdb_family.csv md5 {md5})')
 
 
 @quantity(needs=['07_folds.json', '07_fold_balance.csv'],
@@ -168,15 +182,64 @@ def fold_acceptance(d):
 
 SCOPES = ('short', 'short_lo', 'short_hi')
 
+# window-function criteria scored against A_R, and how each is worded in `how`
+WINDOW_Q = {
+    'rho_w':  'highest sidelobe of the spectral window |W(f)|^2 on the trial-frequency grid from '
+              f'{24.0 / T_BLOCK:g} c/d',
+    'rho_w2': 'highest sidelobe of |W(f)|^2 on the trial-frequency grid continued to twice its maximum, from '
+              f'{24.0 / T_BLOCK:g} c/d',
+    'rho_wp': 'mean of |W(f - f0)|^2 over the trial frequencies outside the period tolerance, over the short-bin '
+              'asteroids at their true f0'}
 
-@quantity(needs=[f'03_calib_summary_{s}.csv' for s in SCOPES] + [f'03_calib_scatter_{s}.parquet' for s in SCOPES],
+
+def _highest_sidelobe(cads, harmonic=1):
+    """largest |W(f)|^2 of each cadence (h) on the trial-frequency grid from f = 1 / T_BLOCK, past the central peak.
+
+    This is 1 minus the spectral-window purity of Lund et al. (2016). harmonic=2 continues
+    the grid, at its own spacing, to twice its maximum."""
+    from falc import freq_grid
+    from paper_figures import _window
+    f = freq_grid()
+    f = np.arange(f[0], harmonic * f[-1] + 1e-9, f[1] - f[0])
+    f = f[f >= 24.0 / T_BLOCK]
+    return np.array([_window(t, f).max() for t in cads])
+
+
+def _window_at_aliases(cads, periods):
+    """mean of |W(f - f0)|^2 over the trial frequencies f that count as aliases, as a (cadence, asteroid) array.
+
+    f0 is the true frequency, and f is an alias when its period is TOL_FRAC or more from
+    the true one. This treats the light curve as a single sinusoid."""
+    from falc import freq_grid
+    f, p  = freq_grid(), np.asarray(periods, float)
+    wrong = np.abs(24.0 / f[:, None] - p) / p >= cfg.TOL_FRAC
+    out   = []
+    for t in np.asarray(cads, float):
+        w = np.exp(2j * np.pi * f[:, None] * t / 24.0) @ np.exp(-2j * np.pi * t[:, None] / p) / len(t)
+        out.append((np.abs(w) ** 2 * wrong).sum(0) / wrong.sum(0))
+    return np.array(out)
+
+
+@quantity(needs=[f'03_calib_summary_{s}.csv' for s in SCOPES] + [f'03_calib_scatter_{s}.parquet' for s in SCOPES]
+          + ['03_shared_cadences.parquet', '02_filtered_meta.parquet'],
           keys=[f'calib.{s}.n{n}.{q}' for s in SCOPES for n in NS
-                for q in ('rho_am_tstar', 'rho_h_tstar', 'tau_star')])
+                for q in ('rho_am_tstar', 'rho_h_tstar', 'rho_w', 'tau_star')]
+          + [f'calib.short.n{n}.{q}' for n in NS for q in ('rho_w2', 'rho_wp')])
 def calibration(d):
-    """Spearman rho of alias mass and entropy against A_R (Monte Carlo alias rate), per scope and N.
+    """Spearman rho of alias mass, entropy and the window criteria against A_R (Monte Carlo alias rate).
 
-    Both proxies are evaluated at T*, the analytic temperature 2 sigma^2; A_R is that of
-    the shared reference set (03_shared_ar.parquet)."""
+    Reported per scope and N. Alias mass and entropy are evaluated at T*, the analytic
+    temperature 2 sigma^2; A_R is that of the shared reference set (03_shared_ar.parquet).
+    WINDOW_Q lists the window criteria: rho_w is reported in every scope, the other two in
+    the short bin only."""
+    cad_f, meta_f = '03_shared_cadences.parquet', '02_filtered_meta.parquet'
+    p = pd.read_parquet(d / meta_f).period_hr
+    p = p[(p >= cfg.p_min_hr) & (p < cfg.PERIOD_BINS[0][2])].to_numpy()
+    window = {}
+    for n, g in pd.read_parquet(d / cad_f).groupby('n_obs'):
+        t = [np.array(x.split(','), float) for x in g.obs_times]
+        window[n] = pd.DataFrame({'rho_w': _highest_sidelobe(t), 'rho_w2': _highest_sidelobe(t, harmonic=2),
+                                  'rho_wp': _window_at_aliases(t, p).mean(1)}, index=g.cadence)
     for s in SCOPES:
         need = [f'03_calib_summary_{s}.csv', f'03_calib_scatter_{s}.parquet']
         sm = _csv(d / need[0])
@@ -194,6 +257,15 @@ def calibration(d):
                  n=int(r.n_cadences), how=f'Spearman, entropy, over the shared random cadences at T*, A_R '
                  f'from {int(r.n_trials)} trials per asteroid; cadence bootstrap, 2000 draws, 95% percentile',
                  seed=12)
+            g = sc[sc.n_obs == r.n_obs]
+            w = window[r.n_obs].loc[g.label.str[5:].astype(int)]          # label rand_<cadence>
+            for q in WINDOW_Q if s == 'short' else ('rho_w',):
+                v = np.column_stack([w[q], g.ar])
+                lo, hi = _boot_spearman_ci(v, 2000, 13)
+                src = need + [cad_f] + ([meta_f] if q == 'rho_wp' else [])
+                _put(d, src, f'calib.{s}.n{r.n_obs}.{q}', float(spearmanr(v)[0]), lo, hi, n=len(v),
+                     how=f'Spearman, {WINDOW_Q[q]}, over the shared random cadences, A_R from '
+                     f'{int(r.n_trials)} trials per asteroid; cadence bootstrap, 2000 draws, 95% percentile', seed=13)
             # N - 5: the two-harmonic recovery fit has 5 parameters (calibration.tau_star)
             _put(d, need, f'calib.{s}.n{r.n_obs}.tau_star', float(r.tau_star), n=int(r.n_ast),
                  how='tau* = 2 / (N - 5)')
@@ -252,10 +324,11 @@ def _cv(d):
     return df
 
 
-@quantity(needs=[CV], keys=[f'cv.gap.n{n}.{r}' for n in NS for r in ('design', 'uniform', 'log')]
+@quantity(needs=[CV], keys=[f'cv.{q}.n{n}.{r}' for q in ('gap', 'half_correct') for n in NS
+                            for r in ('design', 'uniform', 'log')]
           + [f'cv.clusters3.n{n}' for n in NS])
 def cv_structure(d):
-    """held-out minus training A_R per fold, and how many replicate winners form three clusters."""
+    """held-out minus training A_R per fold, held-out recovery at P or P/2, and winners that form three clusters."""
     need = [CV]
     df = _cv(d)
     for n in NS:
@@ -270,6 +343,10 @@ def cv_structure(d):
             _put(d, need, f'cv.gap.n{n}.{role}', float(gap.mean()), float(gap.min()), float(gap.max()),
                  n=len(gap), how='held-out minus training mean A_R per fold (training rows on their '
                  'own noise); mean, and min and max over folds')
+            h  = x[x.split == 'heldout']
+            ok = ((h.correct + h.halfperiod) / h.n_trials).groupby(h.object_id).mean()
+            _put(d, need, f'cv.half_correct.n{n}.{role}', float(ok.mean()), n=len(ok),
+                 how='held-out share of trials recovered at P or P/2, each within the tolerance')
         w = g[(g.split == 'heldout') & (g.role == 'run') & g.winner].drop_duplicates(['fold', 'rep'])
         k = [1 + int(np.sum(np.diff([float(t) for t in s.split(',')]) > 1.0)) for s in w.obs_times]
         _put(d, need, f'cv.clusters3.n{n}', int(np.sum(np.array(k) == 3)), n=len(k),
@@ -703,12 +780,23 @@ def excluded_alias(d):
 MECH_N = (min(NS), max(NS))
 
 
+def _window_at_fs(cads):
+    """largest |W(f_s)|^2 over cadences (h), at uniform spacing's sampling frequency f_s = (N - 1) / T_BLOCK."""
+    from paper_figures import _window
+    return max(float(_window(t, [24.0 * (len(t) - 1) / T_BLOCK])[0]) for t in cads)
+
+
 @quantity(needs=['02_fourier_models.parquet', CV],
           keys=[f'mech.{k}.n{n}.{c}' for k in ('uniform', 'log', 'design') for n in MECH_N
-                for c in ('true', 'half', 'reflected', 'elsewhere')])
+                for c in ('true', 'half', 'reflected', 'elsewhere')]
+          + ['mech.log.window_fs_max', 'mech.design.window_fs_max'])
 def mechanism(d):
-    """posterior mass per class (true, P/2, reflected, elsewhere), as drawn in fig_mechanism."""
+    """posterior mass per class (true, P/2, reflected, elsewhere), as drawn in fig_mechanism.
+
+    Also reports the largest |W(f_s)|^2 of the log and designed cadences (_window_at_fs)."""
+    from cadences import make_log
     from falc import freq_grid
+    from heldout import fold_winners
     from paper_figures import mechanism_stacks, mechanism_budget
     need, grid = ['02_fourier_models.parquet', CV], freq_grid()
     for n in MECH_N:
@@ -719,3 +807,7 @@ def mechanism(d):
                 _put(d, need, f'mech.{k}.n{n}.{c}', float(v.mean()), lo, hi, n=len(v), seed=4,
                      how=f'mean posterior mass at T = 2 sigma^2 in class {c}, N = {n}, held out; '
                          'asteroid bootstrap, 5000 draws, 95%')
+    designs = [t for w in fold_winners('short', d).values() for *_, t in w]
+    for k, cads in (('log', [make_log(n) for n in NS]), ('design', designs)):
+        _put(d, need, f'mech.{k}.window_fs_max', _window_at_fs(cads), n=len(cads),
+             how=f'largest |W(f_s)|^2 over cadences, f_s = (N - 1) / {T_BLOCK:g} h, N = {min(NS)} to {max(NS)}')

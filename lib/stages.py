@@ -90,7 +90,7 @@ STAGES = {
 KEYS: dict[str, tuple[str, ...]] = {}
 
 # stored with every registry record
-CODE_VERSION = '1.0.0'
+CODE_VERSION = '1.1.0'
 
 _PATH_KEYS = ('data_dir', 'alcdef_zip', 'lcdb_csv')
 # per-run resume folders: consolidated into checkpoints above, not shipped

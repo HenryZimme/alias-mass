@@ -72,7 +72,7 @@ def build_scratch():
     for d in ('lib', 'tests'):
         shutil.copytree(ROOT / d, SCR / d, ignore=shutil.ignore_patterns(
             '__pycache__', 'golden', 'data_dryrun*'))
-    for f in ('exclusions.csv', 'generate_cadence_notebook.py', 'generate_plotting_notebook.py'):
+    for f in ('exclusions.csv', 'lcdb_family.csv', 'generate_cadence_notebook.py', 'generate_plotting_notebook.py'):
         shutil.copy2(ROOT / f, SCR / f)
     import subprocess
     for g in ('generate_cadence_notebook.py', 'generate_plotting_notebook.py'):

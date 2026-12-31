@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or its data products, please cite the paper and this software."
 type: software
 title: "alias-mass: Bayesian cadence design for single-night asteroid rotation-period recovery"
-version: 1.0.0
+version: 1.1.0
+doi: 10.5281/zenodo.24771905
 authors:
   - family-names: Zimmerman
     given-names: Henry
@@ -31,6 +32,8 @@ preferred-citation:
     - family-names: Zimmerman
       given-names: Henry
       orcid: "https://orcid.org/0009-0009-5524-1593"
+  doi: 10.48550/arXiv.2612.07100
+  url: "https://arxiv.org/abs/2612.07100"
   year: 2026
 references:
   - type: data

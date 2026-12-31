@@ -1,5 +1,5 @@
 {
- "code": "1.0.0",
+ "code": "1.1.0",
  "figures": {
   "fig_cadences": {
    "07_crossfit_short.parquet": "0761880984c9",
@@ -49,5 +49,5 @@
   }
  },
  "matplotlib": "3.10.0",
- "paper_figures_md5": "e86ab7eb4cae"
+ "paper_figures_md5": "4df0bad16a47"
 }
